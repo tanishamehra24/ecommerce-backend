@@ -1,15 +1,17 @@
 import axios from "axios";
 import {Header} from "../../components/Header";
 import "./HomePage.css";
-import { ProductsGrid } from "./ProductsGrid";
+import {ProductsGrid} from "./ProductsGrid";
 import {useEffect, useState} from "react";
 export function HomePage({cart}) {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    axios.get("/api/products").then((response) => {
+    const getHomeData = async () => {
+      const response = await axios.get("/api/products");
       setProducts(response.data);
-    });
+    };
+    getHomeData();
   }, []);
 
   return (
@@ -19,7 +21,7 @@ export function HomePage({cart}) {
       <Header cart={cart} />
 
       <div className="home-page">
-       <ProductsGrid products={products}/>
+        <ProductsGrid products={products} />
       </div>
     </>
   );
