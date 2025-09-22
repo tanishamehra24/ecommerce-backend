@@ -1,10 +1,38 @@
+import {useState} from "react";
 import {formatMoney} from "../../utils/money";
 import axios from "axios";
 
-export function CartItemDetails({cartItem ,loadCart}) {
+export function CartItemDetails({cartItem, loadCart}) {
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [quantity, setQuantity] = useState(cartItem.quantity);
+
   const deleteCartItem = async () => {
     await axios.delete(`/api/cart-items/${cartItem.productId}`);
     await loadCart();
+  };
+  const updateQuantity = (event) => {
+    setQuantity(Number(event.target.value));
+  };
+
+  const handleUpdate = async () => {
+    if (isUpdating) {
+      await axios.put(`/api/cart-items/${cartItem.productId}`, {
+        quantity,
+      });
+      await loadCart();
+
+      setIsUpdating(false);
+    } else {
+      setIsUpdating(true);
+    }
+  };
+  const handleKeyDown = (event) => {
+    if (event.key === "Enter") {
+      handleUpdate();
+    } else if (event.key === "Escape") {
+      setQuantity(cartItem.quantity);
+      isUpdating(false);
+    }
   };
   return (
     <>
@@ -17,9 +45,24 @@ export function CartItemDetails({cartItem ,loadCart}) {
         <div className="product-quantity">
           <span>
             Quantity:{" "}
-            <span className="quantity-label">{cartItem.quantity}</span>
+            {isUpdating ? (
+              <input
+                type="text"
+                className="quantity-textbox"
+                value={quantity}
+                onChange={updateQuantity}
+                onKeyDown={handleKeyDown}
+              />
+            ) : (
+              <span className="quantity-label">{cartItem.quantity}</span>
+            )}
           </span>
-          <span className="update-quantity-link link-primary">Update</span>
+          <span
+            className="update-quantity-link link-primary"
+            onClick={handleUpdate}
+          >
+            Update
+          </span>
           <span
             className="delete-quantity-link link-primary"
             onClick={deleteCartItem}
