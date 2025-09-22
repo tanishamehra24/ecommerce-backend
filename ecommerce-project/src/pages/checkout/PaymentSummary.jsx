@@ -1,14 +1,26 @@
 import {formatMoney} from "../../utils/money";
 import axios from "axios";
+import {useEffect, useState} from "react";
 import {useNavigate} from "react-router";
 
-export function PaymentSummary({paymentSummary, loadCart}) {
+export function PaymentSummary({cart, loadCart}) {
   const navigate = useNavigate();
   const createOrder = async () => {
     await axios.post(`/api/orders`);
     await loadCart();
     navigate("/orders");
   };
+  const [paymentSummary, setPaymentSummary] = useState(null);
+  useEffect(
+    function () {
+      async function loadPaymentSummary() {
+        const response = await axios.get("/api/payment-summary");
+        setPaymentSummary(response.data);
+      }
+      loadPaymentSummary();
+    },
+    [cart]
+  );
   return (
     <div className="payment-summary">
       <div className="payment-summary-title">Payment Summary</div>
