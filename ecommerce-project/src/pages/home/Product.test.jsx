@@ -1,16 +1,19 @@
 import {render, screen} from "@testing-library/react";
-import {it, expect, describe, vi} from "vitest";
+import {it, expect, describe, vi, beforeEach} from "vitest";
 import {Product} from "./Product";
 import axios from "axios";
 import userEvent from "@testing-library/user-event";
 
+//mocks npm package-axios
 vi.mock("axios");
 
 describe("Product component", () => {
-  //product details
+  let product;
+  let loadCart;
 
-  it("displays the product details correctly", () => {
-    const product = {
+  //before each (test hook) test we will be recreating these variables to prevent any duplication.
+  beforeEach(() => {
+    product = {
       id: "e43638ce-6aa0-4b85-b27f-e1d07eb678c6",
       image: "images/products/athletic-cotton-socks-6-pairs.jpg",
       name: "Black and Gray Athletic Cotton Socks - 6 Pairs",
@@ -21,8 +24,12 @@ describe("Product component", () => {
       priceCents: 1090,
       keywords: ["socks", "sports", "apparel"],
     };
-    const loadCart = vi.fn();
+    //mocks this function
+    loadCart = vi.fn();
+  });
 
+  // to check product details
+  it("displays the product details correctly", () => {
     render(<Product product={product} loadCart={loadCart} />);
 
     //for correct name
@@ -46,22 +53,9 @@ describe("Product component", () => {
     expect(screen.getByText("87")).toBeInTheDocument();
   });
 
-  //add to cart button
+  //to check if add to cart button works
 
   it("adds a product to the cart", async () => {
-    const product = {
-      id: "e43638ce-6aa0-4b85-b27f-e1d07eb678c6",
-      image: "images/products/athletic-cotton-socks-6-pairs.jpg",
-      name: "Black and Gray Athletic Cotton Socks - 6 Pairs",
-      rating: {
-        stars: 4.5,
-        count: 87,
-      },
-      priceCents: 1090,
-      keywords: ["socks", "sports", "apparel"],
-    };
-    const loadCart = vi.fn();
-
     render(<Product product={product} loadCart={loadCart} />);
 
     const user = userEvent.setup();
