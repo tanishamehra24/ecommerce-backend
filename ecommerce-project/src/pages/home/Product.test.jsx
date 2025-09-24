@@ -78,6 +78,7 @@ describe("Product component", () => {
     expect(quantitySelector).toHaveValue("1");
 
     await user.selectOptions(quantitySelector, "3");
+    
     const addToCartButton = screen.getByTestId("add-to-cart-button");
 
     await user.click(addToCartButton);
